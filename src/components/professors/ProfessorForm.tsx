@@ -5,6 +5,7 @@ import {
   Days,
   CreateProfessorDto,
   TimeSlot,
+  Course,
 } from "../../types";
 import { apiService } from "../../services/api";
 import { Modal } from "../shared/Modal";
@@ -30,17 +31,31 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({
     maxUnits: 12,
     availableTimeSlots: [],
     preferredDays: [],
+    teachableCourseIds: [],
   });
   const [newTimeSlot, setNewTimeSlot] = useState<TimeSlot>({
     day: Days.Monday,
     startTime: "08:00",
     endTime: "10:00",
   });
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
   >({});
+
+  useEffect(() => {
+    const loadCourses = async () => {
+      try {
+        const data = await apiService.getCourses();
+        setCourses(data);
+      } catch (err) {
+        console.error("Failed to load courses", err);
+      }
+    };
+    loadCourses();
+  }, []);
 
   useEffect(() => {
     if (professor) {
@@ -51,6 +66,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({
         maxUnits: professor.maxUnits,
         availableTimeSlots: professor.availableTimeSlots,
         preferredDays: professor.preferredDays,
+        teachableCourseIds: professor.teachableCourseIds || [],
       });
     }
   }, [professor]);
@@ -106,6 +122,17 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({
       preferredDays: isSelected
         ? formData.preferredDays.filter((d: Days) => d !== day)
         : [...formData.preferredDays, day],
+    });
+  };
+
+  const handleToggleTeachableCourse = (courseId: string) => {
+    const currentIds = formData.teachableCourseIds || [];
+    const isSelected = currentIds.includes(courseId);
+    setFormData({
+      ...formData,
+      teachableCourseIds: isSelected
+        ? currentIds.filter((id: string) => id !== courseId)
+        : [...currentIds, courseId],
     });
   };
 
@@ -337,6 +364,63 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({
                 {day}
               </button>
             ))}
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "1rem" }}>
+          <label
+            style={{
+              display: "block",
+              marginBottom: "0.5rem",
+              fontWeight: "500",
+            }}
+          >
+            Teachable Courses
+          </label>
+          <div
+            style={{
+              maxHeight: "200px",
+              overflowY: "auto",
+              border: "1px solid #ddd",
+              borderRadius: "4px",
+              padding: "0.5rem",
+            }}
+          >
+            {courses.length === 0 ? (
+              <p style={{ color: "#666", fontSize: "0.875rem" }}>
+                No courses available
+              </p>
+            ) : (
+              courses.map((course) => {
+                const isSelected =
+                  (formData.teachableCourseIds || []).includes(course.id);
+                return (
+                  <div
+                    key={course.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      padding: "0.5rem",
+                      cursor: "pointer",
+                      backgroundColor: isSelected ? "#e8f4f8" : "transparent",
+                      borderRadius: "4px",
+                      marginBottom: "0.25rem",
+                    }}
+                    onClick={() => handleToggleTeachableCourse(course.id)}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleTeachableCourse(course.id)}
+                      style={{ marginRight: "0.5rem" }}
+                    />
+                    <span>
+                      {course.code} - {course.title}
+                    </span>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
 

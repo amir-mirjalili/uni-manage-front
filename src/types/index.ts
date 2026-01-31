@@ -50,6 +50,7 @@ export interface Professor {
   maxUnits: number;
   availableTimeSlots: TimeSlot[];
   preferredDays: Days[];
+  teachableCourseIds?: string[] | null;
 }
 
 // Student Group
@@ -106,6 +107,7 @@ export interface CreateProfessorDto {
   maxUnits: number;
   availableTimeSlots?: TimeSlot[];
   preferredDays?: Days[];
+  teachableCourseIds?: string[] | null;
 }
 
 export interface CreateStudentGroupDto {
@@ -144,3 +146,33 @@ export interface ApiErrorResponse {
   error: string;
 }
 
+// Scheduling
+export interface GenerateScheduleDto {
+  studentGroupIds: string[];
+  termNumber: number;
+}
+
+export interface ScheduleGenerationJobStatus {
+  jobId: string | number;
+  status: 'pending' | 'active' | 'completed' | 'failed' | 'delayed' | 'waiting' | 'not_found';
+  progress?: number;
+  result?: ScheduleGenerationJobResult;
+  error?: string;
+}
+
+export interface ScheduleGenerationJobResult {
+  sections: Array<{
+    id: string;
+    courseId: string;
+    professorId: string | null;
+    studentGroupId: string;
+  }>;
+  entries: Array<{
+    id: string;
+    sectionId: string;
+    day: string;
+    startTime: string;
+    endTime: string;
+  }>;
+  fitness: number;
+}

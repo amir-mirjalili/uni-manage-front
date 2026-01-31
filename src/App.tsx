@@ -6,12 +6,14 @@ import { StudentGroupList } from './components/student-groups/StudentGroupList';
 import { ClassSectionList } from './components/class-sections/ClassSectionList';
 import { ScheduleEntryList } from './components/schedule-entries/ScheduleEntryList';
 import { WeeklySchedule } from './components/schedule/WeeklySchedule';
+import { ScheduleGenerator } from './components/scheduling/ScheduleGenerator';
 
 const Navigation: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
     { path: '/', label: 'Schedule', exact: true },
+    { path: '/generate', label: 'Generate Schedule' },
     { path: '/courses', label: 'Courses' },
     { path: '/professors', label: 'Professors' },
     { path: '/student-groups', label: 'Student Groups' },
@@ -82,6 +84,7 @@ const App: React.FC = () => {
         <Navigation />
         <Routes>
           <Route path="/" element={<WeeklySchedule />} />
+          <Route path="/generate" element={<ScheduleGenerator />} />
           <Route path="/courses" element={<CourseList />} />
           <Route path="/professors" element={<ProfessorList />} />
           <Route path="/student-groups" element={<StudentGroupList />} />

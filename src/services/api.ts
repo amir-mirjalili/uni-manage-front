@@ -16,6 +16,9 @@ import type {
   CreateScheduleEntryDto,
   UpdateScheduleEntryDto,
   ApiErrorResponse,
+  GenerateScheduleDto,
+  ScheduleGenerationJobStatus,
+  ScheduleGenerationJobResult,
 } from "../types";
 
 const API_BASE_URL = "http://localhost:3005";
@@ -210,6 +213,29 @@ class ApiService {
 
   async deleteScheduleEntry(id: string): Promise<void> {
     await this.api.delete(`/schedule-entries/${id}`);
+  }
+
+  // Scheduling API
+  async generateSchedule(data: GenerateScheduleDto): Promise<{ jobId: string | number; status: string }> {
+    const response = await this.api.post<{ jobId: string | number; status: string }>(
+      "/scheduling/generate",
+      data
+    );
+    return response.data;
+  }
+
+  async getScheduleJobStatus(jobId: string | number): Promise<ScheduleGenerationJobStatus> {
+    const response = await this.api.get<ScheduleGenerationJobStatus>(
+      `/scheduling/jobs/${jobId}`
+    );
+    return response.data;
+  }
+
+  async getScheduleJobResult(jobId: string | number): Promise<ScheduleGenerationJobResult> {
+    const response = await this.api.get<ScheduleGenerationJobResult>(
+      `/scheduling/jobs/${jobId}/result`
+    );
+    return response.data;
   }
 }
 
